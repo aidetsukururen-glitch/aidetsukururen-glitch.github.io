@@ -499,7 +499,7 @@ ul{margin:0;padding:0;list-style:none}
    ・note   … ボタンの下の小さな注意書き（なければ ''）
    ・facts  … [ '見出し', '内容' ] の組み合わせ
    ・chips  … 小さなラベル（なければ []）
-   ・shots  … 画面の画像。src（画像）/ w・h（大きさ）/ label（小さい画像の下の文字）/ cap（大きい画像の左下の文字）/ alt（画像の説明）
+   ・shots  … 画面の画像（fit: 'contain' を付けると、切らずに全体を表示）。src（画像）/ w・h（大きさ）/ label（小さい画像の下の文字）/ cap（大きい画像の左下の文字）/ alt（画像の説明）
    ===================================================================== */
 const WORKS = [
   {
@@ -546,6 +546,25 @@ const WORKS = [
       { src: 'images/links/trial-values.jpg', w: 1024, h: 640, label: '大切なこと', cap: '大切にしていること', alt: 'お試しページの大切にしていること。4つの方針とロボット' },
     ],
   },
+  {
+    title: 'デザインスキルを全部くらべた記事（有料）',
+    rateId: '',
+    desc: 'Claude Codeに入れるデザインスキル4つと、全部入りの合わせて6パターンで同じページを作り、できあがりを比べたnoteの記事です。お試しページの続きにあたります。',
+    url: 'https://note.com/aidetukuru_2026/n/n8eb72d6af950',
+    button: 'noteで記事を見る（有料）',
+    article: '',
+    note: '記事を購入すると、有料部分で6パターンすべてを比べたページを見られます',
+    facts: [
+      ['中身', 'スキルなし・4つのスキル・全部入りの6パターンを比較'],
+      ['おまけ', '使ったプロンプト、スキルの入れ方（Windows）、入れる前の安全チェック'],
+      ['料金', '有料（noteの記事。目次とはじめには無料で読めます）'],
+    ],
+    chips: ['Impeccable', 'Emil Kowalski', 'Web Design Guidelines', 'Image to Code'],
+    shots: [
+      { src: 'images/links/paid-cover.jpg', w: 620, h: 325, label: '表紙', cap: '記事の表紙', fit: 'contain', alt: '記事「AIのデザインスキル、全部入れて比べてみた」の表紙画像' },
+      { src: 'images/links/paid-toc.jpg', w: 620, h: 600, label: '目次', cap: '記事の目次', fit: 'contain', alt: '記事の目次。スキルなしから全部入りまでの6パターンと、まとめ' },
+    ],
+  },
 ];
 /* ▲ 作ったものの一覧はここまで ======================================== */
 
@@ -573,8 +592,10 @@ const WORKS = [
   const img = $('stageImg'), cap = $('stageCap'), thumbs = $('thumbs'), info = $('info');
   let cur = 0;
 
+  let showShotSeq = 0;
   const showShot = (shot, animate) => {
-    const apply = () => { img.src = shot.src; img.width = shot.w; img.height = shot.h; img.alt = shot.alt; cap.textContent = shot.cap; img.classList.remove('is-swapping'); };
+    const my = ++showShotSeq; /* あとから選んだ画像だけを出す */
+    const apply = () => { if (my !== showShotSeq) return; img.src = shot.src; img.width = shot.w; img.height = shot.h; img.alt = shot.alt; img.style.objectFit = shot.fit || ''; img.style.objectPosition = shot.fit ? 'center' : ''; cap.textContent = shot.cap; img.classList.remove('is-swapping'); };
     if (!animate || reduce) return apply();
     img.classList.add('is-swapping');
     const pre = new Image(); pre.src = shot.src;
@@ -648,8 +669,10 @@ const WORKS = [
   /* detail view: the whole screen shows one work */
   let dIdx = -1, opener = null;
   const ddImg = $('ddImg');
+  let ddShotSeq = 0;
   const ddShot = (sh, animate) => {
-    const apply = () => { ddImg.src = sh.src; ddImg.width = sh.w; ddImg.height = sh.h; ddImg.alt = sh.alt; $('ddCap').textContent = sh.cap; ddImg.classList.remove('is-swapping'); };
+    const my = ++ddShotSeq; /* あとから選んだ画像だけを出す */
+    const apply = () => { if (my !== ddShotSeq) return; ddImg.src = sh.src; ddImg.width = sh.w; ddImg.height = sh.h; ddImg.alt = sh.alt; ddImg.style.objectFit = sh.fit || ''; ddImg.style.objectPosition = sh.fit ? 'center' : ''; $('ddCap').textContent = sh.cap; ddImg.classList.remove('is-swapping'); };
     if (!animate || reduce) return apply();
     ddImg.classList.add('is-swapping');
     const pre = new Image(); pre.src = sh.src;
