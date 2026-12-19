@@ -57,6 +57,7 @@
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return memory[k] || null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch { memory[k] = v; } },
+    del(k) { try { localStorage.removeItem(k); } catch { delete memory[k]; } },
   };
 
   function makeUUID() {
@@ -183,7 +184,10 @@
       if (res.ok) {
         const data = await res.json();
         summary = data;
-        if (data.rated) { rated = true; store.set(ratedKey(page), '1'); }
+        // サーバーの記録を正とする（評価が消されたときは、ブラウザのしるしも消して星の欄を出す）
+        rated = !!data.rated;
+        if (rated) store.set(ratedKey(page), '1');
+        else store.del(ratedKey(page));
       }
     } catch {
       /* 平均が読めなくても、星の欄は出す */
