@@ -5,6 +5,8 @@
  *   <div class="star-rating" data-page="home"></div>
  *   <script src="star-rating.js" data-api="https://star-rating.＜あなたの名前＞.workers.dev" defer></script>
  *
+ * 質問の文は data-question で変えられます（例: data-question="この作品はどうでしたか？"）
+ *
  * ・文字の入力欄はありません。名前やメールも集めません。
  * ・ブラウザには「ランダムな端末番号」と「評価済みのしるし」だけを保存します。
  * ・端末の特徴を集めて見分ける方法（フィンガープリント）は使っていません。
@@ -104,7 +106,7 @@
     root.replaceChildren();
     const box = el('div', 'sr-box');
     const qId = `sr-q-${page}`;
-    const q = el('p', 'sr-q', 'このページはいかがでしたか？');
+    const q = el('p', 'sr-q', root.dataset.question || 'このページはいかがでしたか？');
     q.id = qId;
     const group = el('div', 'sr-stars');
     group.setAttribute('role', 'group');

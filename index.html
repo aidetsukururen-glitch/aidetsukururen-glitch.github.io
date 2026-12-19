@@ -260,18 +260,16 @@ ul{margin:0;padding:0;list-style:none}
 .survey .go{width:18px;height:18px;color:var(--muted)}
 
 
-/* ---------- rating ---------- */
-.rate{padding:44px 0 8px}
-.rate-label{font-family:var(--mono);font-size:.75rem;letter-spacing:.12em;color:var(--cyan);margin-bottom:6px}
-.rate h2{font-size:clamp(1.35rem, 3vw, 1.7rem);font-weight:800;line-height:1.35}
-.rate-sub{margin:6px 0 16px;color:var(--muted);font-size:.92rem}
-.rate .star-rating{max-width:420px}
-.rate .star-rating:empty{min-height:150px;border-radius:18px;border:1px solid var(--line-soft);background:rgba(14, 26, 48, .5)}
-.rate .sr-box{max-width:none;box-shadow:0 18px 44px rgba(0, 0, 0, .35)}
-/* 見出しと同じ質問が箱の中にも出るので、箱の中のほうは目に見えないようにする（読み上げでは使う） */
-.rate .sr-q{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
-.rate-note{max-width:420px;margin-top:10px;font-size:.76rem;color:var(--muted);line-height:1.6;word-break:auto-phrase;text-wrap:pretty}
-.rate-pending{max-width:420px;padding:18px;border-radius:18px;border:1px dashed var(--line);color:var(--muted);font-size:.9rem}
+/* ---------- rating (one per work) ---------- */
+.work-rate{margin-top:22px;padding-top:18px;border-top:1px solid var(--line-soft)}
+.work-rate[hidden]{display:none}
+.wr-label{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;color:var(--cyan);margin-bottom:2px}
+.work-rate .sr-box{max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.work-rate .sr-q{font-size:.95rem;margin-bottom:8px}
+.work-rate .sr-avg{margin-top:10px;padding-top:10px}
+.work-rate .star-rating:empty{min-height:120px}
+.wr-note{margin-top:8px;font-size:.74rem;color:var(--muted);line-height:1.6;word-break:auto-phrase;text-wrap:pretty}
+#rateHolder{display:none}
 
 /* ---------- footer ---------- */
 .foot{margin-top:56px;border-top:1px solid var(--line-soft);padding:24px 0 max(32px, env(safe-area-inset-bottom))}
@@ -403,6 +401,11 @@ ul{margin:0;padding:0;list-style:none}
               <span class="sr">（新しいタブで開きます）</span>
             </a>
           </div>
+          <div class="work-rate" id="wRate" hidden>
+            <p class="wr-label" aria-hidden="true">// RATING</p>
+            <div class="wr-node"></div>
+            <p class="wr-note">評価は匿名です。2回押しを防ぐため、このブラウザにランダムな番号を保存します。名前やIPアドレスは保存しません。</p>
+          </div>
         </div>
       </div>
       <p class="sr" id="live" aria-live="polite"></p>
@@ -420,13 +423,6 @@ ul{margin:0;padding:0;list-style:none}
     </a>
   </section>
 
-  <section class="wrap rate" id="rate" aria-labelledby="rate-h">
-    <p class="rate-label" aria-hidden="true">// RATING</p>
-    <h2 id="rate-h">このページはどうでしたか？</h2>
-    <p class="rate-sub">星をタップして教えてください。評価は匿名です。</p>
-    <div class="star-rating" data-page="home"></div>
-    <p class="rate-note">2回押しを防ぐため、このブラウザにランダムな番号を保存します。名前やIPアドレスは保存しません。</p>
-  </section>
 </main>
 
 <dialog class="list-dlg" id="listDlg" aria-labelledby="dlgTitle">
@@ -464,6 +460,11 @@ ul{margin:0;padding:0;list-style:none}
         <p class="show-note" id="ddNote"></p>
         <a class="btn btn-ghost" id="ddArticle" href="#" target="_blank" rel="noopener" hidden><span id="ddArticleText"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg><span class="sr">（新しいタブで開きます）</span></a>
       </div>
+      <div class="work-rate" id="ddRate" hidden>
+            <p class="wr-label" aria-hidden="true">// RATING</p>
+            <div class="wr-node"></div>
+            <p class="wr-note">評価は匿名です。2回押しを防ぐため、このブラウザにランダムな番号を保存します。名前やIPアドレスは保存しません。</p>
+          </div>
       <div class="dd-nav">
         <button class="btn btn-ghost btn-sm" id="ddPrev" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg><span>前の作品</span></button>
         <button class="btn btn-ghost btn-sm" id="ddNext" type="button"><span>次の作品</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -471,6 +472,8 @@ ul{margin:0;padding:0;list-style:none}
     </div>
   </div>
 </dialog>
+
+<div id="rateHolder" aria-hidden="true"></div>
 
 
 <footer class="foot">
@@ -490,6 +493,7 @@ ul{margin:0;padding:0;list-style:none}
    ・desc   … 紹介文
    ・url    … リンク先（空っぽ '' のあいだは表示されません）
    ・button … ボタンの文字
+   ・rateId … 星評価のID（英小文字。Worker の ALLOWED_PAGES にも同じIDを足します。なければ ''）
    ・article … noteの記事のURL（なければ ''。あると記事へのボタンが出ます）
    ・articleLabel … 記事ボタンの文字
    ・note   … ボタンの下の小さな注意書き（なければ ''）
@@ -500,6 +504,7 @@ ul{margin:0;padding:0;list-style:none}
 const WORKS = [
   {
     title: '駅員シミュレーター',
+    rateId: 'ekiin',
     desc: '架空の「みなと台駅」の駅員になって、朝ラッシュを乗り切る3Dゲームです。Claude Codeと一緒に作りました。',
     url: 'https://aidetsukururen-glitch.github.io/ekiin-simulator/',
     button: 'ゲームで遊ぶ',
@@ -521,6 +526,7 @@ const WORKS = [
   },
   {
     title: 'お試しページ',
+    rateId: 'trial',
     desc: 'デザインスキルを使わずに作った「AIで作る人」の紹介ページです。アカウントの紹介、4つのマガジン、注目の記事などをまとめています。',
     url: 'https://aidetsukururen-glitch.github.io/design-skill-hikaku/',
     button: 'ページを見る',
@@ -550,6 +556,20 @@ const WORKS = [
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const short = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  /* 星評価：作品ごとに1つだけ作り、表示している場所（ホームのカード／画面全体の紹介）へ移す */
+  const rateNodes = works.map((w) => {
+    if (!w.rateId) return null;
+    const d = el('div', 'star-rating');
+    d.dataset.page = w.rateId;
+    d.dataset.question = '「' + w.title + '」はどうでしたか？';
+    document.getElementById('rateHolder').append(d);
+    return d;
+  });
+  const placeRate = (slotId, i) => {
+    const slot = $(slotId), node = rateNodes[i];
+    slot.hidden = !node;
+    if (node) slot.querySelector('.wr-node').replaceChildren(node);
+  };
   const img = $('stageImg'), cap = $('stageCap'), thumbs = $('thumbs'), info = $('info');
   let cur = 0;
 
@@ -562,6 +582,7 @@ const WORKS = [
   };
 
   const fill = (w) => {
+    placeRate('wRate', works.indexOf(w));
     $('wTitle').textContent = w.title;
     $('wDesc').textContent = w.desc;
     $('wUrl').textContent = short(w.url);
@@ -637,6 +658,7 @@ const WORKS = [
   const showDetail = (i) => {
     dIdx = (i + works.length) % works.length;
     const w = works[dIdx];
+    placeRate('ddRate', dIdx);
     $('dlgList').hidden = true; $('dlgDetail').hidden = false; $('dlgBack').hidden = false;
     $('dlgTitle').textContent = w.title; $('dlgCount').textContent = (dIdx + 1) + ' / ' + works.length;
     $('ddTitle').textContent = w.title; $('ddDesc').textContent = w.desc; $('ddUrl').textContent = short(w.url);
@@ -669,7 +691,7 @@ const WORKS = [
   $('ddNext').addEventListener('click', () => showDetail(dIdx + 1));
   const closeList = () => { if (pop.open) pop.close(); };
   pop.addEventListener('close', () => {
-    if (dIdx >= 0 && dIdx !== cur) go(dIdx, false);
+    if (dIdx >= 0 && dIdx !== cur) go(dIdx, false); else placeRate('wRate', cur);
     if (dIdx >= 0) showList(); listBtn.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; (opener || listBtn).focus(); opener = null; });
   listBtn.addEventListener('click', openList);
   const openDetail = (e) => {
@@ -722,6 +744,10 @@ const WORKS = [
     stopped = !stopped; syncAuto();
     if (stopped) { clearTimeout(timer); timer = null; left = INTERVAL; setBar(0, 0); } else restart();
   });
+  const wr = $('wRate');
+  wr.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pause('rate'); });
+  wr.addEventListener('pointerleave', () => resume('rate'));
+  wr.addEventListener('click', (e) => { if (e.target.closest('.sr-star')) restart(); });
   ['prev', 'next'].forEach((id) => $(id).addEventListener('click', restart));
   listItems.addEventListener('click', restart);
   syncAuto();
@@ -730,15 +756,5 @@ const WORKS = [
 })();
 </script>
 <script id="srScript" src="star-rating.js" data-api="https://star-rating.aidetsukuru.workers.dev" defer></script>
-<script>
-/* 星評価：Worker の URL がまだ仮のときは、星の欄のかわりに「準備中」と出す */
-(() => {
-  const tag = document.getElementById('srScript');
-  const api = tag ? tag.dataset.api : '';
-  if (/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(api)) return;
-  const box = document.querySelector('.star-rating[data-page]');
-  if (box) { box.removeAttribute('data-page'); box.className = 'rate-pending'; box.textContent = '星評価は準備中です。もうしばらくお待ちください。'; }
-})();
-</script>
 </body>
 </html>
