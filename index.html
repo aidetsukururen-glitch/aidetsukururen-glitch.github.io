@@ -74,7 +74,9 @@ ul{margin:0;padding:0;list-style:none}
 .bar-inner{display:flex;align-items:center;gap:12px;min-height:60px}
 .bar-brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none}
 .bar-brand img{width:32px;height:32px;border-radius:50%}
-.bar .btn{margin-left:auto}
+.bar-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.bar-actions .btn{white-space:nowrap;cursor:pointer}
+@media (max-width:400px){.bar-brand{gap:8px;font-size:.92rem;white-space:nowrap}.bar-actions .btn{padding:8px 12px;font-size:.8rem}}
 
 /* ---------- hero ---------- */
 .hero{padding:28px 0 48px}
@@ -108,6 +110,34 @@ ul{margin:0;padding:0;list-style:none}
   .hero-copy{padding:0 8px}
   .hero-actions .btn{flex:1 1 100%}
   .hero-sub,.hero-actions .btn-ghost{display:none}
+}
+
+/* ---------- news ---------- */
+.news{padding-block:28px max(40px, env(safe-area-inset-bottom))}
+#newsBtn[hidden]{display:none}
+.news-box{padding:8px 24px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.news li{border-top:1px solid var(--line-soft)}
+#newsList li:first-child{border-top:0}
+.news-row{display:grid;grid-template-columns:7em minmax(0, 1fr) 18px;gap:2px 16px;padding:12px 0}
+button.news-row{width:100%;border:0;background:none;text-align:left;cursor:pointer;touch-action:manipulation}
+.news-date{font-family:var(--mono);font-size:.85rem;line-height:1.9;color:var(--muted);font-variant-numeric:tabular-nums}
+.news-text{font-size:.95rem;overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:pretty}
+button .news-text{font-weight:700}
+.news-new{display:inline-block;margin-right:8px;padding:1px 10px;border-radius:999px;background:var(--cyan);color:#04121F;font-size:.72rem;font-weight:800;line-height:1.7;vertical-align:1px}
+.news-arrow{width:18px;height:18px;margin-top:5px;color:var(--cyan)}
+@media (hover:hover) and (pointer:fine){button.news-row:hover .news-text{color:var(--cyan)}}
+.news [hidden]{display:none}
+.news-detail{max-width:760px;margin-inline:auto}
+.news-detail h3{margin:6px 0 20px;font-size:clamp(1.4rem, 3vw, 2rem);font-weight:800;line-height:1.45;overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:pretty}
+.news-detail h3:focus{outline:none}
+.news-body{padding-top:20px;border-top:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere}
+.news-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+#newsMore > summary{padding:11px 0;border-top:1px solid var(--line-soft);color:var(--cyan);font-size:.88rem;font-weight:700;cursor:pointer;touch-action:manipulation}
+@media (max-width:720px){
+  .news-box{padding:6px 18px}
+  .news-row{grid-template-columns:minmax(0, 1fr) 18px}
+  .news-date{grid-column:1 / -1}
+  .news-links .btn{flex:1 1 100%}
 }
 
 /* ---------- works carousel ---------- */
@@ -315,7 +345,10 @@ ul{margin:0;padding:0;list-style:none}
 <header class="bar">
   <div class="wrap bar-inner">
     <a class="bar-brand" href="#top"><img src="images/opt/icon-320.jpg" width="32" height="32" alt=""><span>AIで作る人</span></a>
-    <a class="btn btn-primary btn-sm" href="https://note.com/aidetukuru_2026" target="_blank" rel="noopener">noteで見る<span class="sr">（新しいタブで開きます）</span></a>
+    <div class="bar-actions">
+      <button class="btn btn-ghost btn-sm" id="newsBtn" type="button" aria-haspopup="dialog" aria-controls="newsDlg" hidden>お知らせ</button>
+      <a class="btn btn-primary btn-sm" href="https://note.com/aidetukuru_2026" target="_blank" rel="noopener">noteで見る<span class="sr">（新しいタブで開きます）</span></a>
+    </div>
   </div>
 </header>
 
@@ -473,6 +506,37 @@ ul{margin:0;padding:0;list-style:none}
   </div>
 </dialog>
 
+<dialog class="list-dlg" id="newsDlg" aria-labelledby="newsTitle">
+  <div class="dlg-bar">
+    <div class="wrap">
+      <button class="btn btn-ghost btn-sm dlg-back" id="newsBack" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        一覧にもどる
+      </button>
+      <h2 id="newsTitle">お知らせ</h2>
+      <button class="btn btn-ghost btn-sm dlg-close" id="newsClose" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        閉じる
+      </button>
+    </div>
+  </div>
+  <div class="wrap news">
+    <div class="news-box" id="newsBox">
+      <ul id="newsList"></ul>
+      <details id="newsMore" hidden>
+        <summary>これまでのお知らせ</summary>
+        <ul id="newsOld"></ul>
+      </details>
+    </div>
+    <article class="news-detail" id="newsDetail" hidden>
+      <time class="news-date" id="ndDate"></time>
+      <h3 id="ndTitle" tabindex="-1"></h3>
+      <p class="news-body" id="ndBody"></p>
+      <div class="news-links" id="ndLinks"></div>
+    </article>
+  </div>
+</dialog>
+
 <div id="rateHolder" aria-hidden="true"></div>
 
 
@@ -484,6 +548,99 @@ ul{margin:0;padding:0;list-style:none}
 </footer>
 
 <script>
+/* =====================================================================
+   ▼ お知らせ（右上のボタンで開きます。ここだけ書きかえれば、ページに反映されます）
+
+   ・1つのお知らせ = { } で囲んだ1かたまりです。足すときは1かたまりコピーしてください。
+     日付の新しい順に自動で並びます。4件目からは「これまでのお知らせ」の中に入ります。
+   ・date   … 日付（'2026-12-19' の形。14日間は「NEW」が付きます）
+   ・text   … お知らせの見出し
+   ・detail … 押すと画面全体に出る詳しい説明。1行ずつ '' で囲んで並べます（なければ []）
+   ・links  … 詳細の下に出すボタン。[ 'ボタンの文字', 'URL' ] の組み合わせ（なければ []）
+   ・detail も links も [] のお知らせは、見出しだけの表示になります。
+   ・1件もないときは、右上の「お知らせ」ボタンごと消えます。
+   ===================================================================== */
+const NEWS = [
+  {
+    date: '2026-12-22',
+    text: '【年越しセール】12月28日〜1月3日、noteの有料記事を全品50円引きで販売します',
+    detail: [
+      '期間：2026年12月28日 0:00〜2027年1月3日 24:00',
+      '',
+      '対象の記事',
+      '・AIのデザインスキル、全部入れて比べてみた：300円 → 250円',
+      '・＜小説＞閉店後の遺失物センター 第2話「言えなかった『ありがとう』」：150円 → 100円',
+    ],
+    links: [
+      ['デザインスキルの記事を見る', 'https://note.com/aidetukuru_2026/n/n8eb72d6af950'],
+      ['小説 第2話を見る', 'https://note.com/aidetukuru_2026/n/n948b1f4614b6'],
+    ],
+  },
+  {
+    date: '2026-12-19',
+    text: '「デザインスキルを全部くらべた記事（有料）」を作品に追加しました',
+    detail: [
+      'Claude Codeに入れるデザインスキル4つと、スキルなし・全部入りの合わせて6パターンで同じページを作り、できあがりを比べた記事です。',
+      '目次とはじめには無料で読めます。',
+    ],
+    links: [['noteで記事を見る', 'https://note.com/aidetukuru_2026/n/n8eb72d6af950']],
+  },
+  {
+    date: '2026-12-19',
+    text: 'リンク集を公開しました。作品ごとに星で評価できます',
+    detail: ['作ったゲームやページを、このページにまとめました。', '星の評価は匿名です。遊んだり読んだりしたあとに、気軽に押してください。'],
+    links: [],
+  },
+];
+/* ▲ お知らせはここまで ================================================ */
+
+(() => {
+  const SHOW = 3, NEW_DAYS = 14;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const items = NEWS.filter((n) => n.date && n.text).sort((a, b) => b.date.localeCompare(a.date));
+  if (!items.length) return;
+  const dlg = $('newsDlg'), btn = $('newsBtn');
+  let from = null; /* 詳細を開いた行。一覧にもどったとき、同じ場所へ戻す */
+  let listTop = 0;
+  const toggle = (detail) => { $('newsBox').hidden = detail; $('newsDetail').hidden = !detail; $('newsBack').hidden = !detail; };
+  const showNews = (n, row) => {
+    from = row; listTop = dlg.scrollTop;
+    $('ndDate').textContent = n.date.replace(/-/g, '.'); $('ndDate').dateTime = n.date;
+    $('ndTitle').textContent = n.text;
+    $('ndBody').textContent = (n.detail || []).join('\n'); $('ndBody').hidden = !(n.detail || []).length;
+    $('ndLinks').replaceChildren(...(n.links || []).map(([label, url]) => {
+      const a = el('a', 'btn btn-ghost btn-sm', label); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      a.append(el('span', 'sr', '（新しいタブで開きます）'));
+      return a;
+    }));
+    toggle(true); dlg.scrollTop = 0; $('ndTitle').focus({ preventScroll: true });
+  };
+  $('newsBack').addEventListener('click', () => { toggle(false); dlg.scrollTop = listTop; from && from.focus({ preventScroll: true }); });
+  items.forEach((n, i) => {
+    const detail = n.detail || [], links = n.links || [], open = detail.length || links.length;
+    const li = el('li'), row = el(open ? 'button' : 'div', 'news-row');
+    const date = el('time', 'news-date', n.date.replace(/-/g, '.')), text = el('span', 'news-text');
+    date.dateTime = n.date;
+    const days = (Date.now() - new Date(n.date + 'T00:00:00')) / 86400000;
+    if (days >= 0 && days < NEW_DAYS) text.append(el('span', 'news-new', 'NEW'));
+    text.append(n.text);
+    row.append(date, text);
+    if (open) {
+      row.insertAdjacentHTML('beforeend', '<svg class="news-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>');
+      row.type = 'button';
+      row.addEventListener('click', () => showNews(n, row));
+    }
+    li.append(row);
+    $(i < SHOW ? 'newsList' : 'newsOld').append(li);
+  });
+  $('newsMore').hidden = items.length <= SHOW;
+  btn.hidden = false;
+  btn.addEventListener('click', () => { toggle(false); dlg.showModal(); dlg.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; });
+  $('newsClose').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+})();
+
 /* =====================================================================
    ▼ 作ったものの一覧（ここだけ書きかえれば、ページに反映されます）
 
